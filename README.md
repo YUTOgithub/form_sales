@@ -2,6 +2,9 @@
 
 **初期は必ず `dry_run`（送信しない）で運用します。** 本番送信は別途の明示指示があるまで行いません。
 
+## 文面の方針
+商品の販売ではなく、**お客様のご紹介・販促にご協力いただくパートナーのご相談**です。AI（Gemini）が書くのは事務所のサイトに触れる導入の1〜2文のみで、提案の詳細・条件・報酬は書きません。商品・サービス名の一言は `config/template.txt` に直接書きます。
+
 ## セットアップ
 ```bash
 pip install -r requirements.txt
@@ -10,10 +13,10 @@ cp .env.example .env     # キー類を記入（.env は Git 管理外）
 | 変数 | 用途 |
 |---|---|
 | `GOOGLE_CSE_API_KEY` / `GOOGLE_CSE_ID` | リード収集（Google Programmable Search） |
-| `ANTHROPIC_API_KEY` | 文面のAI個別化（未設定なら定型文で動作） |
+| `GEMINI_API_KEY` | 文面の導入文のAI個別化（Gemini。未設定なら定型文で動作。モデルは `GEMINI_MODEL`、既定 gemini-2.5-flash） |
 | `GOOGLE_APPLICATION_CREDENTIALS` | サービスアカウント鍵のパス（Git管理外に置く） |
 | `SHARE_WITH_EMAIL` | 自動作成したシートの共有先 |
-| `SENDER_*` | 送信者情報（本番前に必須） |
+| `SENDER_*` | 送信者情報（会社・氏名・メール・電話・会社サイトURL。本番前に必須） |
 
 ## 使い方（dry_run）
 ```bash
@@ -44,8 +47,8 @@ python -m pytest                                             # テスト
 
 ## 本番送信（live）への切り替え条件（すべて必須）
 1. `ALLOW_LIVE=yes` を環境変数に設定
-2. 送信者情報（`SENDER_*`）を設定
-3. `config/template.txt` を作成（`{office_name}` `{personalized}` `{sender_company}` `{sender_name}` `{sender_email}` `{sender_phone}` を使用可、TBD/ダミーを含まない）
+2. 送信者情報（`SENDER_*`、`SENDER_URL` を含む）を設定
+3. `config/template.txt` を作成（`{office_name}` `{personalized}` `{sender_company}` `{sender_name}` `{sender_email}` `{sender_phone}` `{sender_url}` を使用可、TBD/ダミーを含まない）
 4. シート上で対象事務所の「規約確認」を人が「確認済」にする（live は確認済の行だけが対象）
 5. `--mode live` で実行し、`SEND` と入力
 

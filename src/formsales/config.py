@@ -50,10 +50,11 @@ class Sender(BaseModel):
     name: str = "TBD"
     email: str = "TBD"
     phone: str = "TBD"
+    url: str = "TBD"
     name_kana: str = ""
 
     def is_placeholder(self) -> bool:
-        vals = [self.company, self.name, self.email, self.phone]
+        vals = [self.company, self.name, self.email, self.phone, self.url]
         return any((not v) or any(m in v for m in PLACEHOLDER_MARKERS) for v in vals)
 
 
@@ -114,7 +115,7 @@ def load_config(path: Path | str) -> AppConfig:
     cfg = AppConfig(**json.loads(Path(path).read_text(encoding="utf-8")))
     env_map = {
         "company": "SENDER_COMPANY", "name": "SENDER_NAME", "email": "SENDER_EMAIL",
-        "phone": "SENDER_PHONE", "name_kana": "SENDER_NAME_KANA",
+        "phone": "SENDER_PHONE", "url": "SENDER_URL", "name_kana": "SENDER_NAME_KANA",
     }
     for attr, env in env_map.items():
         if os.environ.get(env):
@@ -136,7 +137,8 @@ def effective_daily_limit(cfg: AppConfig, first_run: date, today: date) -> int:
 def dummy_sender() -> Sender:
     return Sender(
         company="【ダミー】サンプル株式会社", name="【ダミー】山田 太郎",
-        email="dummy@example.com", phone="000-0000-0000", name_kana="ダミー タロウ",
+        email="dummy@example.com", phone="000-0000-0000",
+        url="https://example.com/", name_kana="ダミー タロウ",
     )
 
 
@@ -160,7 +162,7 @@ def live_blockers(cfg: AppConfig) -> list[str]:
     if os.environ.get("ALLOW_LIVE", "").lower() != "yes":
         problems.append("環境変数 ALLOW_LIVE=yes が未設定")
     if cfg.sender.is_placeholder():
-        problems.append("送信者情報（会社名・氏名・メール・電話）が TBD/未設定")
+        problems.append("送信者情報（会社名・氏名・メール・電話・会社サイトURL）が TBD/未設定")
     _, is_dummy = load_template(cfg)
     if is_dummy:
         problems.append(f"本番用ベース文面 {cfg.message.base_template} が未作成、または TBD/ダミーを含む")

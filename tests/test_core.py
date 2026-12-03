@@ -156,20 +156,27 @@ def test_compose_rejects_oversized_template():
         compose(CFG, a, dummy_sender(), "あ" * 790 + "{personalized}", None)
 
 
-class FakeClient:
-    class messages:
-        @staticmethod
-        def create(**kw):
-            class B: type = "text"; text = "あ" * 2000
-            class R: content = [B()]
-            return R()
+class FakeGemini:
+    """google-genai の client.models.generate_content を模倣。"""
+    def __init__(self, text):
+        self.calls = []
+        outer = self
+
+        class _Models:
+            @staticmethod
+            def generate_content(**kw):
+                outer.calls.append(kw)
+                class R: pass
+                R.text = text
+                return R()
+        self.models = _Models()
 
 
 def test_ai_overlong_is_cut_or_falls_back():
     from formsales.config import load_template
     tmpl, _ = load_template(CFG)
     a = SiteAnalysis(lead=make_lead("x", "https://x.test/"), services=["相続税"])
-    msg, used = compose(CFG, a, dummy_sender(), tmpl, FakeClient())
+    msg, used = compose(CFG, a, dummy_sender(), tmpl, FakeGemini("あ" * 2000))
     assert len(msg) <= 800 and not used  # 句点なしの長文は破棄→定型文
 
 
@@ -204,3 +211,34 @@ def test_build_values():
     a = analyze(FORM_OK)
     vals = build_values(a.form, dummy_sender(), "本文")
     assert vals['[name="msg"]'] == "本文" and vals['[name="your-email"]'] == "dummy@example.com"
+
+
+def test_gemini_used_and_prompt_is_partnership():
+    from formsales.composer import SYSTEM, DEFAULT_MODEL
+    from formsales.config import load_template
+    tmpl, _ = load_template(CFG)
+    a = SiteAnalysis(lead=make_lead("x", "https://x.test/"), office_name="山田税理士事務所", services=["相続税"])
+    fake = FakeGemini("相続税のご支援に力を入れておられる点を拝見し、ご連絡いたしました。")
+    msg, used = compose(CFG, a, dummy_sender(), tmpl, fake)
+    assert used and "相続税のご支援" in msg and len(msg) <= 800
+    call = fake.calls[0]
+    assert call["model"] == DEFAULT_MODEL == "gemini-2.5-flash"
+    assert "売り込み" in SYSTEM and "パートナー" in SYSTEM
+
+
+def test_dummy_template_is_partner_proposal_with_url():
+    from formsales.config import load_template
+    tmpl, _ = load_template(CFG)
+    a = SiteAnalysis(lead=make_lead("x", "https://x.test/"))
+    msg, _ = compose(CFG, a, dummy_sender(), tmpl, None)
+    assert "パートナー" in msg and "https://example.com/" in msg and "ご連絡いたしません" in msg
+    assert "{" not in msg
+
+
+def test_sender_url_required_for_live():
+    s = Sender(company="株式会社テスト", name="田中", email="a@test.jp", phone="03-0000-0000",
+               url="https://test.jp/")
+    assert not s.is_placeholder()
+    s.url = "TBD"
+    assert s.is_placeholder()
+    assert dummy_sender().is_placeholder()  # ダミーのままでは live 不可

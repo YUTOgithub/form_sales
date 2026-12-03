@@ -21,7 +21,7 @@ def build_values(form: FormInfo, sender: Sender, message: str) -> dict[str, str]
     by_role = {
         "name": sender.name, "kana": sender.name_kana, "company": sender.company,
         "email": sender.email, "email_confirm": sender.email, "phone": sender.phone,
-        "subject": f"業務のご案内（{sender.company}）", "message": message,
+        "subject": f"パートナーのご相談（{sender.company}）", "message": message,
     }
     return {f.locator: by_role[f.role] for f in form.fields if f.role in by_role and by_role[f.role]}
 

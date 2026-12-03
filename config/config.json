@@ -29,13 +29,15 @@
     "personalization": "ai",
     "max_length": 800,
     "base_template": "config/template.txt",
+    "purpose": "partner_proposal",
     "personalize_from": ["事務所名", "サイトに記載のサービス・特徴"]
   },
   "sender": {
     "company": "TBD",
     "name": "TBD",
     "email": "TBD",
-    "phone": "TBD"
+    "phone": "TBD",
+    "url": "TBD"
   },
   "guardrails": {
     "skip_if_page_contains": [
