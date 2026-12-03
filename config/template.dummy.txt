@@ -1,0 +1,12 @@
+{office_name} ご担当者様
+
+はじめてご連絡いたします。{sender_company}の{sender_name}と申します。
+{personalized}
+
+【ダミー文面】本番用のベース文面は未設定です。本文はここに入ります。
+
+ご興味をお持ちいただけましたら、{sender_email} までご返信ください。
+今後のご連絡が不要な場合は、その旨をご返信いただければ以後ご連絡いたしません。
+
+{sender_company} {sender_name}
+{sender_email} / {sender_phone}

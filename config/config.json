@@ -1,0 +1,60 @@
+{
+  "project": "tax-accountant-form-outreach",
+  "version": "1.0",
+  "mode": "dry_run",
+  "send_mode": "auto_with_guardrails",
+  "daily_limit": {"initial": 50, "max": 100, "current": 50, "ramp_days": 7},
+  "min_interval_sec_per_domain": 300,
+  "send_delay_sec": {"min": 60, "max": 180},
+  "target": {
+    "industry": "税理士事務所",
+    "size": "小規模以下（従業員5名以下）",
+    "region": "全国",
+    "max_employees": 5
+  },
+  "lead_source": "web_search",
+  "lead_fields": ["事務所名", "サイトURL", "フォームURL", "所在地"],
+  "search": {
+    "queries_per_run": 5,
+    "pages_per_query": 2,
+    "exclude_domains": [
+      "nta.go.jp", "tkc.jp", "zeiri4.com", "ekiten.jp", "mapion.co.jp",
+      "itp.ne.jp", "navitime.co.jp", "google.com", "google.co.jp",
+      "facebook.com", "instagram.com", "twitter.com", "x.com", "note.com",
+      "ameblo.jp", "indeed.com", "wikipedia.org", "youtube.com",
+      "rakuten.co.jp", "yahoo.co.jp", "jftc.or.jp", "nichizeiren.or.jp"
+    ]
+  },
+  "message": {
+    "personalization": "ai",
+    "max_length": 800,
+    "base_template": "config/template.txt",
+    "personalize_from": ["事務所名", "サイトに記載のサービス・特徴"]
+  },
+  "sender": {
+    "company": "TBD",
+    "name": "TBD",
+    "email": "TBD",
+    "phone": "TBD"
+  },
+  "guardrails": {
+    "skip_if_page_contains": [
+      "営業お断り", "勧誘お断り", "営業目的",
+      "セールスお断り", "売り込みお断り", "営業メールお断り"
+    ],
+    "stop_conditions": ["captcha_detected", "no_form_found", "opt_out_request", "http_error_rate_over_10pct"],
+    "terms_check": "manual_column",
+    "captcha_action": "stop_item"
+  },
+  "http": {
+    "timeout_sec": 15,
+    "user_agent": "form-sales-research-bot/1.0",
+    "error_rate_threshold": 0.10,
+    "error_rate_min_samples": 10
+  },
+  "log": {
+    "storage": "google_sheets",
+    "title": "税理士事務所フォーム営業ログ",
+    "fields": ["会社名", "サイトURL", "フォームURL", "送信日時", "ステータス", "送信文面", "返信有無", "規約確認"]
+  }
+}
